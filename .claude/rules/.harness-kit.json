@@ -1,0 +1,16 @@
+{
+  "kit_version": "0.1.0",
+  "profile": "standard",
+  "files": {
+    "HARNESS-KIT.md": "9bcbd773b034beb8d355411454b33c0325e33d37edca6443864e25f5815daa37",
+    "context-handoff.md": "d90363ff0f0b2dd5308a177b77f0b40feab8eed0ae97def65ca1c2eee2b86d56",
+    "decision-boundaries.md": "65700b4caedcf01e4d995018c1aa1169c0a8f2091a68ec6cf7b60262556b7f4a",
+    "judge-rubric.md": "6f3a3a879c915e986852ccb3b38d4c59287f53432b84a525ec1b5f68843a78d3",
+    "loop-contract.md": "54110af842e9896c103d0917a4f58afbed23cb6713381ec5dfb6246184f761ac",
+    "memory-curation.md": "388fc7dc04ee286724eadc70bd8479cc466e7b068f97d5ecd43bf1df2ccfaffd",
+    "review-shortcut.md": "417f233336785acca60834f991ebcd85bdd3758359bb3ba7edd0ff90a2fde557",
+    "secret-isolation.md": "d4b614a8474561fa2f0524f1b233217b6d3abcbeb88f9c5be00daefb5c5c906a",
+    "skill-state.md": "bbdf55e86303d582ad3f88b490f4d79822cea322025a85f80057559150294fb9",
+    "untrusted-input.md": "5dee9439efddbaae29d3b2fe1006eb23173738e93765deaf4794f737693ef9a1"
+  }
+}
