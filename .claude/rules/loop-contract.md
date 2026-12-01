@@ -1,7 +1,7 @@
 # Loop Contract ルール（Lead が Worker に出す次の一手）
 
 > **適用対象**: Lead（breezing mode で Worker を導く役）。solo / codex mode では、自分で次の回を決めるときに同じ形式を使ってよい（SHOULD）
-> **起源**: 提案 `harness-proposals/2026-09-30-loop-contract-advance-verify-stop.md`（提案 A・B）／根拠 arXiv:2608.28281（§2.2・§5.2・付録 C.1）
+> **起源**: 提案 社内提案 `2026-09-30-loop-contract-advance-verify-stop`（提案 A・B）／根拠 arXiv:2608.28281（§2.2・§5.2・付録 C.1）
 > **承認**: 2026-09-30 人間承認済み（P-1〜P-4 は既定案で確定）
 
 ## ルール1: 各回の後に action を1つ選ぶ（MUST）
@@ -90,3 +90,38 @@ Worker の各回（`worker-report.<n>.json` と `review.<n>.json` がそろっ�
 
 - 最初の Worker の回（`after_round: 0`）は、sprint-contract と task から同じ7項目で書いてよい。必須ではない。
 - 2回目以降（差し戻し・verify を含む）はルール1〜4を必須とする。
+
+## ルール6: 決定的ガードによるレビュー省略（SHOULD）
+
+> **起源**: 提案 `2026-11-05-harnessmm-guarded-callback-substitution`（diff 1）／根拠 arXiv:2610.32813（HarnessMM §4.2 GDR・§4.3 CCS）
+> **承認**: PR レビューで承認（マージをもって有効）。それまでは適用しない
+
+`action` が `verify` の回の後だけに使う。`verify` の `verification_acceptance_condition` が
+**決定的に判定できる**なら、Reviewer（LLM）を spawn せず、保存済みの `commands.stdout.log`（レシート）に
+対してコードで確かめ、省いた事実を証明書に残す。
+
+### 決定的に判定できる条件（いずれか）
+
+- 検証コマンドの終了コード（0 / 非0）
+- 出力の固定文字列一致（例: `0 failed` / `Build succeeded`）
+- 件数の比較（例: 失敗テスト数 == 0）
+
+### 手順
+
+1. `<kit>/tools/harness_guard.py eval --stdout commands.stdout.log --kind <string_match|count> ...` で判定する。
+2. 結果で action を決める。
+   - 満たす（exit 0）→ `stop`。ただし **DoD の全項目に `evidence_ref` があり、意味的な観点が残っていない**こと。
+   - 満たさない（exit 1）→ `advance`（`named_defects` を添えて差し戻す）。
+   - **abstain（exit 3: 決定的に判定できない）→ 従来どおり Reviewer / Lead（LLM）へ**。
+3. 省いたときは `<kit>/tools/harness_guard.py emit <task_dir> ...` で
+   `callback-substitution.<n>.json` を残す（省いたコール・レシートの行範囲・ガード結果）。
+
+### 省いてよい範囲（線引き）
+
+- 省けるのは「宣言した**公開条件**の確認だけが役割だったコール」に限る。ガードが証明するのは
+  その公開条件だけで、タスクの正しさ一般ではない（§4.2）。
+- 意味的なレビュー（`review-shortcut.md` の近道確認・DoD の意味的充足・`uncertain` の解消）は省かない。
+- `advance`（実装が足りない回）の後のレビューは省かない。対象は `verify` 回の後だけ。
+- ガードは**観測したレシートだけ**を使う（予測した結果で判定しない）。
+- 効果は `cost.json`（Tokens/task）で測り、差し戻し率・escalation 率が悪化しないことを併せて確認する
+  （`token-accounting.md` / Substitution Paradox）。
