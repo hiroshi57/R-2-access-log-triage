@@ -48,6 +48,15 @@
      `$BASE` も未定義だったので、スクリプトに置き換えた。
 4. 生ログは `harness-logs/` に逐語で残す（要約しない。`memory-curation.md` ルール4）。
    「Lead が読むか」と「ログに残すか」は別の判断で、読まないログも消さない。
+5. **Reporter の報告（任意・SHOULD）**: Worker のその回の会話が長いとき（目安: Worker のターン数 30 以上）は、
+   Lead は Worker の会話を読み直さず、読み取り専用の Reporter に次の4項目を書かせて、それと生出力だけを読む
+   （根拠 arXiv:2608.28281 §2.2・付録 C.1）。
+   - Reporter は Worker と同じモデルで、ツールは読み取りだけ（コード実行・テスト実行・書き込みは不可）。次の一手は決めない。
+   - 4項目: 前提と制約 / ここまでの作業と現状 / 検証と証拠 / 未解決と不確かな点。
+     主張ごとに根拠の場所（Worker のターン、`commands.stdout.log` の行、diff の hunk）を付ける。根拠の無い主張は書かせない。
+   - 報告は `reporter.<n>.json` として `harness-logs/` に残す。Lead の判断（`loop-contract.<n>.json`）の `evidence_refs` は、
+     報告ではなく報告が指す生ログを指す（報告は要約であって証拠ではない。`judge-rubric.md` ルール4）。
+   - 上の 2.（全文 diff を読むかの判定）は、Reporter を使っても省かない。
 
 ## 振り分けの判断
 
